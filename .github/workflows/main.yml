@@ -8,26 +8,30 @@ jobs:
   build-windows:
     runs-on: windows-latest
 
-    defaults:
-      run:
-        working-directory: windows
-
     steps:
       - name: Checkout source
-  uses: actions/checkout@v4
-  with:
-    ref: main
-    fetch-depth: 0
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      - name: Check Windows project
+        run: |
+          if (!(Test-Path "windows/package.json")) {
+            throw "Windows project folder or package.json is missing"
+          }
+
       - name: Install dependencies
+        working-directory: windows
         run: npm install
 
       - name: Build Windows EXE
+        working-directory: windows
         run: npx electron-builder --win nsis portable
 
       - name: Upload EXE files
@@ -36,3 +40,4 @@ jobs:
           name: BabyNest-Windows
           path: windows/dist/*.exe
           if-no-files-found: error
+          retention-days: 14
