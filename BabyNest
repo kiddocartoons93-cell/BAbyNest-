@@ -1,0 +1,35 @@
+
+name: Build Baby Nest Windows EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        working-directory: windows
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Windows EXE
+        run: npx electron-builder --win nsis portable
+
+      - name: Upload EXE files
+        uses: actions/upload-artifact@v4
+        with:
+          name: BabyNest-Windows
+          path: windows/dist/*.exe
+          if-no-files-found: error
